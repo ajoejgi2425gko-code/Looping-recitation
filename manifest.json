@@ -1,15 +1,15 @@
 {
   "id": "/Looping-recitation/",
-  "name": "暗唱ループ",
-  "short_name": "暗唱ループ",
+  "name": "ループ暗唱",
+  "short_name": "ループ暗唱",
   "description": "文章を1行ずつ隠して暗唱し、言えなかった行を繰り返し練習するツール",
   "lang": "ja",
   "start_url": "/Looping-recitation/",
   "scope": "/Looping-recitation/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "orientation": "any",
+  "background_color": "#175952",
+  "theme_color": "#175952",
   "icons": [
     {
       "src": "./icon-192.png",

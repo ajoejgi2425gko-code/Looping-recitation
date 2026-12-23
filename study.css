@@ -1,0 +1,636 @@
+:root {
+  --deep: #174e4c;
+  --pine: #216653;
+  --muted: #526965;
+  --line: #d6e3d9;
+  --mint: #e5f2e8;
+  --sun: #ffcf68;
+  font:
+    16px/1.7 "Hiragino Sans",
+    "Yu Gothic UI",
+    Meiryo,
+    sans-serif;
+  color: #203e43;
+  background: #f1f4ed;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 16px auto;
+  max-width: 800px;
+  padding: 0 10px calc(95px + env(safe-area-inset-bottom));
+}
+header,
+main,
+nav {
+  background: #fffefa;
+}
+header,
+header button,
+.row,
+nav,
+.sources button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  border-radius: 25px 25px 0 0;
+  justify-content: space-between;
+  padding: 13px 19px;
+}
+main {
+  padding: 0 20px 24px;
+  border-radius: 0 0 25px 25px;
+  box-shadow: 0 24px 48px #163a3308;
+}
+h1,
+h2,
+p {
+  margin: 0 0 12px;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.2rem;
+  margin-top: 20px;
+}
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  accent-color: var(--pine);
+}
+button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 11px 15px;
+  font-weight: 700;
+  min-height: 46px;
+  cursor: pointer;
+  color: var(--deep);
+  touch-action: manipulation;
+  line-height: 1.55;
+}
+button:hover {
+  border-color: #518475;
+  box-shadow: 0 3px 12px #214d4410;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #df8d2c;
+  outline-offset: 2px;
+}
+#about {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font:
+    700 21px/1.4 "Yu Mincho",
+    serif;
+}
+#about img {
+  width: 50px;
+}
+#about small {
+  font: 600 11px/1.6 sans-serif;
+  letter-spacing: 0.09em;
+}
+header button + button {
+  border-radius: 50%;
+  min-height: 35px;
+  width: 35px;
+  justify-content: center;
+  padding: 0;
+}
+.hero {
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, #fff3d2b0, #fff9ed99 43%, transparent 63%),
+    url(recite.jpg) center 25% / cover;
+  aspect-ratio: 2.18;
+  display: flex;
+  align-items: center;
+  padding: 4%;
+}
+.hero img {
+  display: none;
+}
+.hero small {
+  display: inline-block;
+  background: #ffda84;
+  color: #704c17;
+  border-radius: 12px;
+  padding: 3px 12px;
+  font-weight: bold;
+}
+.hero h1 {
+  font:
+    700 clamp(18px, 4.3vw, 34px)/1.5 "Yu Mincho",
+    serif;
+  color: #164941;
+  margin: 10px 0;
+}
+.hero p {
+  color: #414d3d;
+  margin: 0;
+  font-weight: 500;
+}
+.strip {
+  padding: 14px;
+  background: #ebf3eb;
+  border-radius: 14px;
+  text-align: center;
+  margin: 15px 0;
+  color: var(--pine);
+  font-weight: bold;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+.sources button {
+  padding: 18px;
+  gap: 15px;
+  font-size: 17px;
+}
+.sources svg {
+  width: 43px;
+  stroke: #206454;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: #e6f3e5;
+  padding: 9px;
+  border-radius: 14px;
+}
+.sources button:nth-child(2) svg {
+  stroke: #b85436;
+  background: #fff0e7;
+}
+.sources button:nth-child(3) svg {
+  stroke: #37688b;
+  background: #e9f3fa;
+}
+.sources button:nth-child(4) svg {
+  stroke: #a06014;
+  background: #fff1c6;
+}
+.row {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.row > * {
+  flex: 1;
+}
+#edit .row:first-of-type button:first-child {
+  flex: 3;
+}
+.full,
+.book {
+  display: block;
+  width: 100%;
+  margin: 11px 0;
+}
+.primary,
+.tabs [aria-pressed="true"],
+nav [aria-current="page"] {
+  background: var(--pine);
+  color: white;
+  border-color: var(--pine);
+}
+.primary {
+  font-size: 17px;
+  padding: 14px;
+}
+.primary:hover {
+  background: #164b42;
+}
+.book {
+  padding: 16px 38px 16px 18px;
+  text-align: left;
+  position: relative;
+  border-left: 5px solid #74a28a;
+}
+.book:after {
+  content: "›";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #77958c;
+  font-size: 25px;
+}
+small,
+#choiceNote,
+#info,
+#study-import-status {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+  display: block;
+  margin: 4px 0;
+}
+nav {
+  border-radius: 20px 20px 0 0;
+  max-width: 780px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+  z-index: 4;
+  padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 22px #133f330d;
+  border: 1px solid var(--line);
+}
+nav button {
+  flex: 1;
+  font-size: 14px;
+  border: none;
+  padding: 8px 0;
+  background: none;
+}
+input:not([type="checkbox"]),
+textarea,
+select {
+  border: 1px solid #afc8bf;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+  width: 100%;
+  display: block;
+  margin: 6px 0;
+  resize: vertical;
+  font-size: 16px;
+}
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+label input {
+  font-weight: 400;
+}
+#rate {
+  padding: 0;
+}
+.paper {
+  white-space: pre-wrap;
+  font-size: 18px;
+  line-height: 2.15;
+  margin: 12px 0;
+  padding: 19px 16px;
+  border-radius: 16px;
+  border: 1px solid #eae4d2;
+  background: repeating-linear-gradient(
+      transparent 0 calc(2.15em - 1px),
+      #ece6d7 calc(2.15em - 1px) 2.15em
+    )
+    #fffdf5;
+  background-position: 0 15px;
+}
+#preview {
+  max-height: 38vh;
+  overflow: auto;
+}
+.word,
+.blank,
+mark {
+  font: inherit;
+  min-height: 0;
+  line-height: 1.65;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  padding: 1px 3px;
+  margin: 1px;
+  color: inherit;
+}
+.word[aria-pressed="true"],
+mark {
+  background: #ffdc84;
+  color: #543c10;
+}
+.word:hover {
+  background: #f9ecc9;
+}
+.blank {
+  font-weight: bold;
+  min-width: 4em;
+  background: #bd4938;
+  color: white;
+}
+.blank[aria-pressed="true"] {
+  background: #ffe6db;
+  color: #96382d;
+}
+.paper input:not([type="checkbox"]) {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  border: 1px solid #559583;
+  padding: 6px;
+  margin: 3px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--pine);
+  height: 10px;
+}
+#progress {
+  text-align: right;
+}
+#feedback {
+  font-size: 18px;
+  text-align: center;
+}
+.finish,
+dialog {
+  text-align: center;
+}
+.finish img,
+dialog img {
+  width: 140px;
+}
+dialog {
+  width: min(410px, 92vw);
+  color: inherit;
+  border: none;
+  border-radius: 23px;
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #14364477;
+}
+.ok {
+  color: var(--pine);
+}
+.miss,
+#remove {
+  color: #a13c2b;
+}
+#numbers div,
+#mistakes p,
+#days p {
+  border-radius: 15px;
+  padding: 13px;
+  background: var(--mint);
+  text-align: center;
+}
+#numbers strong {
+  font-size: 24px;
+  display: block;
+  color: var(--pine);
+}
+#mistakes p {
+  background: #fff0df;
+}
+#toast {
+  position: fixed;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1c4544;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 14px;
+  width: max-content;
+  max-width: 92vw;
+  z-index: 10;
+}
+@media (max-width: 580px) {
+  body {
+    padding-inline: 6px;
+    margin: 6px auto;
+  }
+  header {
+    padding: 10px 13px;
+  }
+  main {
+    padding: 0 11px 16px;
+  }
+  #about {
+    font-size: 18px;
+  }
+  #about img {
+    width: 42px;
+  }
+  .hero {
+    aspect-ratio: 2;
+    padding: 3%;
+  }
+  .hero small {
+    font-size: 2.9vw;
+    padding: 2px 8px;
+  }
+  .hero h1 {
+    font-size: 4.28vw;
+    margin: 6px 0;
+  }
+  .hero p {
+    font-size: 3vw;
+  }
+  .strip {
+    padding: 11px 4px;
+    font-size: 3.3vw;
+    margin: 10px 0;
+  }
+  h2 {
+    font-size: 18px;
+    margin-top: 15px;
+  }
+  .grid {
+    gap: 8px;
+  }
+  .sources button {
+    padding: 14px 8px;
+    gap: 7px;
+    font-size: 3.54vw;
+  }
+  .sources svg {
+    width: 8.6vw;
+    padding: 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  nav {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  nav button {
+    font-size: 3.1vw;
+  }
+  .row {
+    gap: 6px;
+  }
+  .row button {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .paper {
+    font-size: 17px;
+    padding-inline: 10px;
+  }
+}
+#about img,
+dialog img,
+.finish img {
+  border-radius: 50%;
+}
+#bookTitle {
+  margin: 18px 0 4px;
+}
+#choiceNote,
+#info,
+#previous {
+  color: var(--muted);
+  font-size: 14px;
+}
+#round {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  color: var(--pine);
+  margin: 10px 0;
+}
+#card {
+  width: 100%;
+  min-height: 225px;
+  background: linear-gradient(145deg, #205d50, #153f42);
+  color: #fffdf4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 21px;
+  box-shadow: 0 5px 0 #dce7d9;
+}
+#card small {
+  color: #fce0a2;
+  font-size: 14px;
+}
+#answer {
+  font:
+    700 24px/1.8 "Yu Mincho",
+    "Hiragino Mincho ProN",
+    serif;
+  letter-spacing: 0.025em;
+}
+#card.open {
+  background: #fff7df;
+  color: var(--deep);
+  border-color: #e9c988;
+}
+#card.open small {
+  color: #765322;
+}
+#recall .row {
+  margin: 16px 0 0;
+}
+#miss,
+#yes {
+  margin: 0;
+  font-size: 18px;
+  padding: 14px 2px;
+}
+#miss {
+  background: #fff1dc;
+  border-color: #e9c988;
+  color: #8c461e;
+}
+#mic {
+  margin-top: 18px;
+  background: var(--mint);
+}
+#mic:disabled {
+  font-size: 14px;
+}
+.tint {
+  background: var(--mint);
+}
+#transcript {
+  font-size: 16px;
+  color: var(--pine);
+}
+details {
+  margin: 13px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--deep);
+  padding: 7px 0;
+}
+#lines {
+  margin: 15px 0;
+  counter-reset: line;
+}
+.sheetLine {
+  display: block;
+  width: 100%;
+  font:
+    600 18px/1.85 "Yu Mincho",
+    serif;
+  text-align: left;
+  background: #fff9eb;
+  margin: 9px 0;
+  border: 1px solid #f1dfbc;
+}
+.sheetLine[aria-pressed="true"] {
+  color: white;
+  background: #ac4638;
+  text-align: center;
+  font: 600 15px/1.8 sans-serif;
+}
+#practice {
+  position: sticky;
+  bottom: calc(85px + env(safe-area-inset-bottom));
+  box-shadow: 0 0 0 5px #fffefa;
+}
+#preview {
+  margin: 0;
+  padding-left: 32px;
+}
+#preview li {
+  padding: 5px;
+}
+@media (max-width: 580px) {
+  #card {
+    padding: 16px;
+    min-height: 184px;
+  }
+  #answer {
+    font-size: 20px;
+  }
+  #card small {
+    font-size: 12px;
+  }
+  #summary {
+    font-size: 12px;
+  }
+  .sheetLine {
+    font-size: 16px;
+  }
+  #progress {
+    font-size: 14px;
+  }
+}
