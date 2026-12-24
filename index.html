@@ -167,6 +167,14 @@
         <div class="finish">
           <img src="icon-192.png" alt="ことら" />
           <h1 id="score"></h1>
+          <fieldset id="reviewDate" hidden>
+            <legend>この教材の次の復習</legend>
+            <button type="button" data-days="1">明日</button>
+            <button type="button" data-days="3">3日後</button>
+            <button type="button" data-days="7">7日後</button>
+            <button type="button" data-days="0">解除</button>
+            <p id="reviewStatus" role="status"></p>
+          </fieldset>
           <p id="cheer"></p>
         </div>
         <div class="strip" id="summary"></div>
@@ -230,5 +238,37 @@
     <script src="material.js"></script>
     <script src="transfer.js"></script>
     <script src="study.js"></script>
-  </body>
+<script>
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+  const sw = navigator.serviceWorker;
+  let previous = sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    const firstInstall = !previous;
+    previous = sw.controller;
+    if (firstInstall || !previous || document.getElementById("versionNotice")) return;
+    const box = document.createElement("aside");
+    box.id = "versionNotice";
+    box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;box-sizing:border-box;width:min(96vw,32rem);padding:12px;border:2px solid currentColor;border-radius:12px;background:white;color:#263d47;box-shadow:0 4px 20px #0002;font:16px/1.6 system-ui";
+    box.textContent = "新しい版が利用できます。入力内容を保存してから更新してください。";
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:8px;margin-top:8px";
+    for (const label of ["更新する", "あとで"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.style.cssText = "flex:1;min-height:44px;border:1px solid currentColor;border-radius:8px;background:white;color:inherit;font:inherit;cursor:pointer";
+      button.onclick = () => {
+        if (label === "あとで") box.remove();
+        else if (confirm("未保存の入力は失われます。再読み込みしますか？")) location.reload();
+      };
+      actions.append(button);
+    }
+    box.append(actions);
+    document.body.append(box);
+  });
+})();
+</script>
+</body>
 </html>

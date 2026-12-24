@@ -16,10 +16,27 @@ function tell(msg) {
   $("toast").textContent = msg;
   timer = setTimeout(() => ($("toast").hidden = true), 4500);
 }
-function store() {
+// Only an explicitly confirmed restore may replace unreadable or stale data.
+let lastStored;
+function writeData(next, restore = false) {
+  if (!restore && (lastStored === undefined || localStorage.getItem(KEY) !== lastStored)) {
+    tell("保存データを読み込めないか、別の画面で変更されています。入力を控えてから再読み込みしてください。");
+    return false;
+  }
+  const encoded = JSON.stringify(next);
+  localStorage.setItem(KEY, encoded);
+  lastStored = encoded;
+  return true;
+}
+function replaceLibrary(items) {
+  const next = { ...db, decks: items };
+  if (!store(next)) return false;
+  db = next;
+  return true;
+}
+function store(next = db) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(db));
-    return true;
+    return writeData(next);
   } catch {
     tell("端末に保存できませんでした。設定からファイルに保存してください。");
     return false;
@@ -45,6 +62,7 @@ function validate(x) {
       ids.has(b.id) ||
       !str(b.name) ||
       !str(b.subject) ||
+      (b.reviewDate !== undefined && (!str(b.reviewDate) || !/^\d{4}-\d{2}-\d{2}$/.test(b.reviewDate))) ||
       !Array.isArray(b.parts) ||
       !b.parts.every((t) => str(t.s) && t.hide === true && t.s.trim()) ||
       !b.parts.some((t) => t.hide && t.s.trim()) ||
@@ -65,8 +83,10 @@ function validate(x) {
 }
 try {
   const old = localStorage.getItem(KEY);
+  lastStored = old;
   if (old) db = validate(JSON.parse(old));
 } catch {
+  lastStored = undefined;
   tell("保存データを読み込めません。設定でバックアップをご確認ください。");
 }
 const el = (tag, s = "", cls = "") => {
@@ -135,6 +155,20 @@ $("sound").onchange = () => {
   db.sound = $("sound").checked;
   store();
 };
+function reviewLabel(b) {
+  if (!b.reviewDate) return "復習日未設定";
+  return (b.reviewDate <= day() ? "復習の時期です " : "次回復習 ") + b.reviewDate;
+}
+$("reviewDate").onclick = (event) => {
+  const offset = event.target.dataset.days;
+  if (!saved() || !offset) return;
+  const next = { ...active };
+  if (+offset) next.reviewDate = day(-Number(offset));
+  else delete next.reviewDate;
+  if (!replaceLibrary(db.decks.map(b => b === active ? next : b))) return;
+  active = next;
+  $("reviewStatus").textContent = reviewLabel(active);
+};
 function card(root, b, action) {
   const e = btn(root, "", action, "book");
   e.append(
@@ -150,6 +184,7 @@ function card(root, b, action) {
         (b.weak.length ? " ・ 苦手 " + b.weak.length + "行" : ""),
     ),
   );
+  if (b.reviewDate) e.append(el("small", reviewLabel(b)));
 }
 function home() {
   $("today").textContent =
@@ -196,7 +231,7 @@ function library() {
 function list() {
   const root = $("books");
   root.replaceChildren();
-  for (const b of db.decks)
+  for (const b of [...db.decks].sort((a,b) => Number(!!b.reviewDate && b.reviewDate <= day()) - Number(!!a.reviewDate && a.reviewDate <= day())))
     if (
       (!$("filter").value || b.subject === $("filter").value) &&
       (b.name + " " + b.subject).toLowerCase().includes($("search").value.toLowerCase())
@@ -341,7 +376,7 @@ function commit(persist) {
   if (persist) {
     const prev = db.decks.find((x) => x.id === editing);
     if (prev && JSON.stringify(prev.parts) === JSON.stringify(parts))
-      Object.assign(b, { weak: prev.weak, total: prev.total, right: prev.right, run: prev.run });
+      Object.assign(b, { reviewDate: prev.reviewDate, weak: prev.weak, total: prev.total, right: prev.right, run: prev.run });
     else if (
       prev &&
       (prev.total || prev.run) &&
@@ -351,12 +386,11 @@ function commit(persist) {
     )
       return;
     b.id = prev?.id || uid();
-    db.decks = [b, ...db.decks.filter((x) => x !== prev)];
+    if (!replaceLibrary([b, ...db.decks.filter((x) => x !== prev)])) return;
     editing = b.id;
     dirty = false;
   } else b.trial = true;
   choose(b);
-  if (persist) store();
 }
 $("save").onclick = () => commit(true);
 $("trial").onclick = () => commit(false);
@@ -388,16 +422,14 @@ $("revise").onclick = () => (active.trial ? go("edit") : reset(active));
 $("duplicate").onclick = () => {
   const b = deck(active.name + "（コピー）", active.subject, active.parts);
   b.id = uid();
-  db.decks.unshift(b);
+  if (!replaceLibrary([b, ...db.decks])) return;
   choose(b);
-  store();
 };
 $("remove").onclick = () => {
   if (confirm("「" + active.name + "」を削除しますか？")) {
-    db.decks = db.decks.filter((x) => x !== active);
+    if (!replaceLibrary(db.decks.filter((x) => x !== active))) return;
     if (editing === active.id) editing = "";
     go("library");
-    store();
   }
 };
 function range() {
@@ -573,6 +605,8 @@ function grade(ok) {
 $("yes").onclick = () => grade(true);
 $("miss").onclick = () => grade(false);
 function finish() {
+  $("reviewDate").hidden = !saved();
+  $("reviewStatus").textContent = reviewLabel(active);
   stopVoice();
   delete active.run;
   go("result");
@@ -704,7 +738,7 @@ $("backup").onchange = async (e) => {
     const x = restoreData(JSON.parse(await f.text()));
     if (!x) return;
     if (confirm(x.decks.length + "件のデータで現在の教材と記録を置き換えます。よろしいですか？")) {
-      localStorage.setItem(KEY, JSON.stringify(x));
+      writeData(x, true);
       db = x;
       active = null;
       session = null;

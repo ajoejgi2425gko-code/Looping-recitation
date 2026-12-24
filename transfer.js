@@ -147,7 +147,7 @@ function setupTransfer() {
             };
       const field = appId === "audio" ? "books" : "decks";
       const next = validateBackup({ ...db, [field]: [entry, ...db[field]] });
-      localStorage.setItem(KEY, JSON.stringify(next));
+      if (!writeData(next)) return;
       db = next;
     } catch {
       return notice("追加できません。保存容量と教材の形式を確認してください。");
