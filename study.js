@@ -250,11 +250,15 @@ function stats() {
     all.total += v.total;
     all.right += v.right;
   }
+  const week = Array.from({length:7}, (_,i)=>db.days[day(i)]).filter(Boolean);
+  const sum = key => week.reduce((n,x)=>n+x[key],0);
   const r = $("numbers");
   r.replaceChildren();
   for (const [title, value] of [
     ["今日の回答", (db.days[day()]?.total || 0) + "行"],
     ["連続学習", streak() + "日"],
+    ["直近7日間", sum("total")+"行"],
+    ["7日間の成功率", accuracy({total:sum("total"),right:sum("right")})],
     ["累計成功率", accuracy(all)],
     ["苦手な行", db.decks.reduce((n, b) => n + b.weak.length, 0) + "行"],
   ]) {
@@ -267,8 +271,8 @@ function stats() {
       .slice(0, 14)
       .map(([k, v]) => el("p", k + "　" + v.right + " / " + v.total + " 行成功　" + accuracy(v))),
   );
-  if (days.length > 1) {
-    const [now, prev] = days.map((x) => x[1]);
+  if (days.filter(([,v])=>v.total>0).length > 1) {
+    const [now, prev] = days.filter(([,v])=>v.total>0).map((x) => x[1]);
     const diff = Math.round((now.right * 100) / now.total) - Math.round((prev.right * 100) / prev.total);
     $("days").prepend(
       el("p", "直近の学習日の成功率　前回比 " + (diff > 0 ? "+" : "") + diff + "ポイント"),
@@ -407,6 +411,18 @@ function choose(b) {
     (saved() ? "成功率 " + accuracy(b) : "お試し中（記録は残りません）");
   $("from").max = $("to").max = $("to").value = b.parts.length;
   $("from").value = 1;
+  const chunk = $("chunk");
+  chunk.replaceChildren(new Option("全行",""));
+  $("chunkLabel").hidden=b.parts.length<=10;
+  for(let first=1;first<=b.parts.length;first+=10){
+    const last=Math.min(first+9,b.parts.length);
+    chunk.add(new Option(first+"〜"+last+"行　"+b.parts[first-1].s.slice(0,16),first));
+  }
+  chunk.onchange=()=>{
+    $("from").value=chunk.value||1;
+    $("to").value=chunk.value?Math.min(+chunk.value+9,b.parts.length):b.parts.length;
+  };
+  $("from").oninput=$("to").oninput=()=>chunk.selectedIndex=-1;
   $("resume").hidden = !b.run;
   if (b.run)
     $("resume").textContent =
