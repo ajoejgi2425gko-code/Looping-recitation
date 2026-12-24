@@ -757,9 +757,9 @@ $("backup").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   try {
-    const x = restoreData(JSON.parse(await f.text()));
+    const x = restoreData(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await f.arrayBuffer())));
     if (!x) return;
-    if (confirm(x.decks.length + "件のデータで現在の教材と記録を置き換えます。よろしいですか？")) {
+    if (confirm("選択したファイル： " + f.name + "\n\n" + x.decks.length + "件のデータで現在の教材と記録を置き換えます。よろしいですか？")) {
       writeData(x, true);
       db = x;
       active = null;

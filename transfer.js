@@ -79,7 +79,7 @@ function setupTransfer() {
     picker.value = "";
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text());
+      const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()));
       if (token !== generation) return;
       const source = data.appId;
       if (
