@@ -413,12 +413,18 @@ function choose(b) {
   $("from").value = 1;
   const chunk = $("chunk");
   chunk.replaceChildren(new Option("全行",""));
-  $("chunkLabel").hidden=b.parts.length<=10;
+  const headings=b.parts.map((part,i)=>/^(?:#{1,4}\s+|第[0-9０-９一二三四五六七八九十百]+[章節]|【[^】]+】|chapter\s+\d+)/i.test(part.s)?i:-1).filter(i=>i>=0);
+  $("chunkLabel").hidden=b.parts.length<=10&&headings.length===0;
+  headings.forEach((i,n)=>{
+    const option=new Option(b.parts[i].s.slice(0,32)+"（"+(i+1)+"〜"+(headings[n+1]||b.parts.length)+"行）","heading-"+i);
+    option.dataset.start=i+1;option.dataset.end=headings[n+1]||b.parts.length;chunk.add(option);
+  });
   for(let first=1;first<=b.parts.length;first+=10){
     const last=Math.min(first+9,b.parts.length);
     chunk.add(new Option(first+"〜"+last+"行　"+b.parts[first-1].s.slice(0,16),first));
   }
   chunk.onchange=()=>{
+    const part=chunk.selectedOptions[0];if(part?.dataset.start){$("from").value=part.dataset.start;$("to").value=part.dataset.end;return;}
     $("from").value=chunk.value||1;
     $("to").value=chunk.value?Math.min(+chunk.value+9,b.parts.length):b.parts.length;
   };

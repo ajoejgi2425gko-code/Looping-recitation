@@ -60,6 +60,7 @@ function playSound(type) {
   const say = (s) => {
     status.textContent = s;
   };
+  let originalText;
   const setText = (text, label) => {
     text = String(text || "")
       .replace(/\u0000/g, "")
@@ -68,6 +69,10 @@ function playSound(type) {
       say("文字を読み取れませんでした。画像を鮮明にするか、テキストを貼り付けてください。");
       return false;
     }
+    if(input.value!==originalText && !confirm("読み取り中に入力が変わりました。今の内容を取り込んだ文章で置き換えますか？")){
+      say("取り込みを中止しました。入力はそのままです。");return false;
+    }
+    if(text.includes("\uFFFD") && !confirm("文字化けの可能性があります。UTF-8形式で保存し直すと改善することがあります。このまま取り込みますか？"))return false;
     input.value = text;
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -162,8 +167,12 @@ function playSound(type) {
   }
   fileInput.addEventListener("change", async () => {
     const f = fileInput.files && fileInput.files[0];
-    if (!f) return;
+    if (!f || fileInput.disabled) return;
+    originalText=input.value;
+    fileInput.disabled=true;
+    const pick=document.getElementById("pick");if(pick)pick.disabled=true;
     try {
+      if (!f.size) throw Error("ファイルが空です。内容のあるファイルを選んでください。");
       const ext = f.name.split(".").pop().toLowerCase();
       if (ext === "pdf") await loadPdf(f);
       else if (["txt", "md", "csv"].includes(ext)) setText(await f.text(), f.name);
@@ -177,8 +186,9 @@ function playSound(type) {
         say("EPUBは直接解析できません。DRMのない本をTXT/HTMLに書き出して取り込んでください。");
       else say("この形式は未対応です。TXT、MD、HTML、PDF、PNG、JPGなどの画像をお使いください。");
     } catch (e) {
-      say("ファイルを読み込めませんでした：" + e.message);
+      say(e.name==="PasswordException"?"パスワード付きPDFは読み取れません。利用可能な本文を貼り付けてください。":e.name==="InvalidPDFException"?"PDFの内容を確認できません。開けるファイルを選び直してください。":"ファイルを読み込めませんでした：" + e.message);
     }
+    fileInput.disabled=false;if(pick)pick.disabled=false;
     fileInput.value = "";
   });
 })();

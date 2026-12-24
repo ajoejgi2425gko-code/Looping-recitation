@@ -1,4 +1,4 @@
-const CACHE_NAME = "ansho-loop-v3-study-transfer1-audit1-guide1";
+const CACHE_NAME = "ansho-loop-v3-study-transfer1-audit1-guide1-full1";
 const SHARE_CACHE = "ansho-loop-share-v1";
 const BASE_URL = new URL("./", self.location.href);
 const SHARE_DATA_URL = new URL("./__shared_data__", BASE_URL).href;
