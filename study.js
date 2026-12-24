@@ -757,9 +757,13 @@ $("backup").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   try {
-    const x = restoreData(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await f.arrayBuffer())));
+    const previousSave = localStorage.getItem(KEY);
+    const buffer = await f.arrayBuffer();
+    if (localStorage.getItem(KEY) !== previousSave) { return tell("読み込み中に保存内容が変更されました。上書きせず中止しました。最新の内容を確認してからやり直してください。"); }
+    const x = restoreData(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer)));
     if (!x) return;
     if (confirm("選択したファイル： " + f.name + "\n\n" + x.decks.length + "件のデータで現在の教材と記録を置き換えます。よろしいですか？")) {
+      if (localStorage.getItem(KEY) !== previousSave) { return tell("読み込み中に保存内容が変更されました。上書きせず中止しました。最新の内容を確認してからやり直してください。"); }
       writeData(x, true);
       db = x;
       active = null;
