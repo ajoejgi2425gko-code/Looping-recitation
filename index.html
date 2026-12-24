@@ -199,8 +199,19 @@
           保存先はこのブラウザです。履歴の削除や機種変更に備えて、ファイルに保存しておきましょう。教材の内容も含まれます。
         </p>
         <button id="export" class="primary full">すべてファイルに保存</button
-        ><button id="restore" class="full">バックアップから復元</button
+        ><button id="restore" class="full">このアプリのバックアップから復元（全件置換）</button
         ><input type="file" id="backup" hidden="" accept=".json" />
+        <h3>別アプリから教材を移行</h3>
+        <p>移行元で「すべてファイルに保存」を使ってください。教材名・科目・本文のみ追加します。空行を除き、1行ずつ暗唱します。</p>
+        <button class="full" id="transferOpen">別アプリのJSONを選ぶ</button>
+        <input hidden type="file" id="transferFile" accept=".json">
+        <div id="transferPanel" hidden>
+          <label for="transferList" id="transferSource"></label>
+          <select class="full" id="transferList"></select>
+          <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto" id="transferPreview"></pre>
+          <button class="primary full" id="transferAdd">確認した1件を新規追加</button>
+          <button class="full" id="transferCancel">キャンセル</button>
+        </div>
       </section>
     </main>
     <aside id="toast" role="status" hidden=""></aside>
@@ -217,6 +228,7 @@
       <form method="dialog"><button class="primary full">閉じる</button></form>
     </dialog>
     <script src="material.js"></script>
+    <script src="transfer.js"></script>
     <script src="study.js"></script>
   </body>
 </html>

@@ -687,9 +687,11 @@ $("mic").onclick = () => {
     tell("マイクを開始できません。ボタンで続けられます。");
   }
 };
+const appId = "loop", notice = tell, validateBackup = validate;
+setupTransfer();
 $("export").onclick = () => {
   const a = el("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: "application/json" }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...db, appId })], { type: "application/json" }));
   a.download = "recitation-" + day() + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
@@ -699,7 +701,8 @@ $("backup").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   try {
-    const x = validate(JSON.parse(await f.text()));
+    const x = restoreData(JSON.parse(await f.text()));
+    if (!x) return;
     if (confirm(x.decks.length + "件のデータで現在の教材と記録を置き換えます。よろしいですか？")) {
       localStorage.setItem(KEY, JSON.stringify(x));
       db = x;
